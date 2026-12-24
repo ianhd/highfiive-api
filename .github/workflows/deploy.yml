@@ -45,6 +45,7 @@ jobs:
         run: |
           test -s ./publish/appsettings.json
           jq -e . ./publish/appsettings.json >/dev/null
+          jq -e '(.ConnectionStrings.main? // "") as $cs | ($cs | length > 0) and ($cs | test("host="; "i"))' ./publish/appsettings.json >/dev/null
 
       - name: Deploy to /var/www/highfiive-api
         run: rsync -av --delete ./publish/ /var/www/highfiive-api/
