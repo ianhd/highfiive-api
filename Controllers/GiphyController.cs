@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers;
 
 [ApiController]
+[Route("api/giphy")]
 public class GiphyController : ControllerBase
 {
     private readonly GiphyService _giphyService;
@@ -17,14 +18,14 @@ public class GiphyController : ControllerBase
         _giphyService = giphyService;
     }
 
-    [HttpGet("giphy/trending"), AllowAnonymous]
+    [HttpGet("trending"), AllowAnonymous]
     public async Task<IActionResult> Trending()
     {
         var data = await _giphyService.GetTrending();
         return Ok(new SearchResultsPageV2(data));
     }
 
-    [HttpGet("giphy/search"), AllowAnonymous]
+    [HttpGet("search"), AllowAnonymous]
     public async Task<IActionResult> Search(string q, int page = 1, int limit = 12)
     {
         var data = await _giphyService.Search(q, page, limit);
