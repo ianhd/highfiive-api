@@ -35,7 +35,7 @@ jobs:
 
       - name: Inject appsettings.json
         env:
-          APPSETTINGS_RAW: ${{ secrets.APPSETTINGS_JSON }}
+          APPSETTINGS_RAW: ${{ vars.APPSETTINGS_JSON }}
         run: |
           mkdir -p ./publish
           printf '%s' "$APPSETTINGS_RAW" > ./publish/appsettings.json
