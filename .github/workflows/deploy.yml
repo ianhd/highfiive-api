@@ -1,0 +1,48 @@
+name: Build and Deploy HighFiive API
+
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+concurrency:
+  group: highfiive-api-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: '/home/ihdavis/.dotnet'
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build API
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Publish API
+        run: dotnet publish --configuration Release --output ./publish --no-build
+
+      - name: Inject appsettings.json
+        env:
+          APPSETTINGS_RAW: ${{ secrets.APPSETTINGS_JSON }}
+        run: |
+          mkdir -p ./publish
+          printf '%s' "$APPSETTINGS_RAW" > ./publish/appsettings.json
+          chmod 600 ./publish/appsettings.json
+
+      - name: Deploy to /var/www/highfiive-api
+        run: rsync -av --delete ./publish/ /var/www/highfiive-api/
+
+      - name: Restart API service
+        run: sudo systemctl restart highfiive-api-dotnet

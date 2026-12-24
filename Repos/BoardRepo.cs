@@ -10,10 +10,11 @@ public class BoardRepo : _BaseRepo
     public async Task Delete(int board_id)
     {
         using var conn = _context.CreateConnection();
-        await conn.ExecuteAsync(@"
-            delete from post where board_id = @board_id
-            ;delete from board where board_id = @board_id
-        ", new { board_id });
+        conn.Open();
+        using var tx = conn.BeginTransaction();
+        await conn.ExecuteAsync("delete from post where board_id = @board_id", new { board_id }, tx);
+        await conn.ExecuteAsync("delete from board where board_id = @board_id", new { board_id }, tx);
+        tx.Commit();
     }
 
     public async Task<int> DbPing()
@@ -69,10 +70,23 @@ insert into board
     (first_name, user_id, last_name, occasion_id, pexels_photo_id, title)
 values
     (@first_name, @user_id, @last_name, @occasion_id, @pexels_photo_id, @title)
-;SELECT LAST_INSERT_ID()
+returning board_id, date_created
         ";
 
-        item.board_id = await conn.QueryFirstOrDefaultAsync<int>(sql, item);
+        var row = await conn.QueryFirstOrDefaultAsync<BoardInsertResult>(sql, item);
+        if (row is null)
+        {
+            throw new InvalidOperationException("Insert did not return a board row.");
+        }
+
+        item.board_id = row.board_id;
+        item.date_created = row.date_created;
         return item;
+    }
+
+    private sealed class BoardInsertResult
+    {
+        public int board_id { get; set; }
+        public DateTime date_created { get; set; }
     }
 }

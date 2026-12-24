@@ -113,6 +113,6 @@ app.UseHttpsRedirection();
 app.UseMiddleware<JwtMiddleware>();
 //app.UseAuthorization();
 
-app.UseEndpoints(endpoints => endpoints.MapControllers());
+app.MapControllers();
 
 app.Run();

@@ -1,4 +1,4 @@
-﻿using MySql.Data.MySqlClient;
+﻿using Npgsql;
 using System.Data;
 
 namespace Api;
@@ -15,6 +15,6 @@ public class DapperContext
     }
 
     public IDbConnection CreateConnection()
-        => new MySqlConnection(_connectionString);
+        => new NpgsqlConnection(_connectionString);
 }
 
