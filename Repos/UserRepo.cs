@@ -31,7 +31,7 @@ public class UserRepo : _BaseRepo
 
         var selectSql = @"
             select user_id, email, picture, name
-            from user
+            from ""user""
             where email = @email
         ";
         return await conn.QueryFirstOrDefaultAsync<User>(selectSql, googleUser);
