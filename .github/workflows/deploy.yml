@@ -41,8 +41,24 @@ jobs:
           printf '%s' "$APPSETTINGS_RAW" > ./publish/appsettings.json
           chmod 600 ./publish/appsettings.json
 
+      - name: Validate appsettings
+        run: |
+          test -s ./publish/appsettings.json
+          jq -e . ./publish/appsettings.json >/dev/null
+
       - name: Deploy to /var/www/highfiive-api
         run: rsync -av --delete ./publish/ /var/www/highfiive-api/
 
       - name: Restart API service
         run: sudo systemctl restart highfiive-api-dotnet
+
+      - name: Wait for API health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5001/cron/db-ping >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API health check failed"
+          exit 1
